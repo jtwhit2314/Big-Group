@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Big Group Bets</title>
+<style>
+:root{--bg:#f4f6f3;--cd:#fff;--tx:#1b2a1f;--mu:#6b7a6f;--ac:#2e7d32;--up:#1b8a3a;--dn:#c62828;--bd:#d9e0d8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a14;--cd:#1c271f;--tx:#e8f0ea;--mu:#92a496;--ac:#66bb6a;--up:#5fd37f;--dn:#ff7b72;--bd:#2c3b2f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a14;--cd:#1c271f;--tx:#e8f0ea;--mu:#92a496;--ac:#66bb6a;--up:#5fd37f;--dn:#ff7b72;--bd:#2c3b2f;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0 auto;background:var(--bg);color:var(--tx);font:16px -apple-system,system-ui,sans-serif;max-width:520px;padding:10px}
+.c{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:10px;margin-bottom:10px}
+.m{color:var(--mu);font-size:13px}h2{font-size:17px;margin:0 0 8px}
+button{font:inherit;border:1px solid var(--bd);background:var(--cd);color:var(--tx);border-radius:10px;padding:8px 12px}
+button.p{background:var(--ac);color:#fff;border:0;font-weight:600}
+input{font:inherit;width:100%;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1}.tabs .on{background:var(--ac);color:#fff;border:0}
+.g{display:grid;gap:6px}.g3{grid-template-columns:repeat(3,1fr)}.g6{grid-template-columns:repeat(6,1fr)}
+.pr{display:flex;gap:6px;align-items:center;margin-bottom:6px}.pr input{min-width:0}
+.st{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--bd)}.st .n{flex:1;font-weight:600}
+.st button{width:46px;height:46px;font-size:22px;padding:0}.st .s{width:36px;text-align:center;font-size:24px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:5px 3px;text-align:right;border-bottom:1px solid var(--bd)}th:first-child,td:first-child{text-align:left}
+.up{color:var(--up)}.dn{color:var(--dn)}
+</style></head><body>
+<div id="a"></div>
+<script>
+var K='bg_v1',S,cf=0;
+function mk(n,t){return{n:n,sa:30,t:t,c:true,s:Array(18).fill(null)}}
+function D0(){return{pars:Array(18).fill(4),u:{f:5,b:5,o:10,bd:2,tm:10,im:5},pr:true,pb:true,h:0,tab:'setup',P:[1,2,2,1,1,2,1,2].map(function(t,i){return mk('Player '+(i+1),t)})}}
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!S.P)S=D0();
+function sv(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function $(v){v=Math.round(v*100)/100;return(v<0?'-$':v>0?'+$':'$')+Math.abs(v).toFixed(v%1?2:0)}
+function cc(v){return v>0.004?'up':v<-0.004?'dn':''}
+// Points per hole (gross): double eagle 16, eagle 8, birdie 4, par 2, bogey 1, double bogey+ 0
+function pts(s,p){var d=s-p;return d<=-3?16:d==-2?8:d==-1?4:d==0?2:d==1?1:0}
+function tp(i){return S.P[i].s.reduce(function(a,s,h){return a+(s==null?0:pts(s,S.pars[h]))},0)}
+function run(){
+ var P=S.P,u=S.u,par=S.pars,tm={},L=[],M=P.map(function(){return{n:0,b:0,t:0,i:0}});
+ P.forEach(function(p,i){(tm[p.t]=tm[p.t]||[]).push(i)});
+ var T=Object.keys(tm),np=0,B={},h;
+ for(h=0;h<18;h++){if(P.every(function(p){return p.s[h]!=null}))np++;else break}
+ T.forEach(function(t){B[t]=[];for(var h=0;h<np;h++)B[t].push(tm[t].map(function(i){return P[i].s[h]}).sort(function(a,b){return a-b}))});
+ // Pairwise: each winning player collects the unit from each losing player
+ function pay(w,l,unit,why){tm[w].forEach(function(i){M[i].n+=unit*tm[l].length});tm[l].forEach(function(i){M[i].n-=unit*tm[w].length});L.push(why+' - Team '+w+' wins $'+unit+' per player pair')}
+ for(var xi=0;xi<T.length;xi++)for(var yi=xi+1;yi<T.length;yi++){
+  var x=T[xi],y=T[yi];
+  for(var b=0;b<3;b++){
+   if(tm[x].length<=b||tm[y].length<=b)continue;
+   var pre='T'+x+' v T'+y+' '+['A','B','C'][b]+' ball';
+   [[0,8,u.f,'Front'],[9,17,u.b,'Back']].forEach(function(sg){
+    var a=sg[0],z=sg[1],last=Math.min(z,np-1);if(last<a)return;
+    var bets=[{k:'Original',s:a,d:0}],pressed=0,pbk=0,init=0;
+    for(var h=a;h<=last;h++){
+     var rr=Math.sign(B[y][h][b]-B[x][h][b]);
+     bets.forEach(function(q){if(q.s<=h)q.d+=rr});
+     var rem=z-h;
+     if(rem>0){
+      if(S.pr&&!pressed){var o=bets[0];if(o.d!==0&&Math.abs(o.d)===rem){pressed=1;init=Math.sign(o.d);bets.push({k:'Press',s:h+1,d:0})}}
+      else if(S.pb&&pressed&&!pbk){var q=bets[1];if(q.d*(-init)===rem){pbk=1;bets.push({k:'Press-back',s:h+1,d:0})}}
+     }
+    }
+    bets.forEach(function(q){if(q.d!==0)pay(q.d>0?x:y,q.d>0?y:x,sg[2],pre+' '+sg[3]+' '+q.k+' ('+Math.abs(q.d)+' up)')});
+   });
+   var d=0;for(h=0;h<np;h++)d+=Math.sign(B[y][h][b]-B[x][h][b]);
+   if(d)pay(d>0?x:y,d>0?y:x,u.o,pre+' 18 holes ('+Math.abs(d)+' up)');
+  }
+ }
+ // Birdies (gross, par-1 or better): collect from every player on the other teams
+ P.forEach(function(p,i){p.s.forEach(function(s,h){if(s!=null&&s<=par[h]-1){M[i].b+=u.bd*(P.length-tm[p.t].length);P.forEach(function(q,j){if(q.t!==p.t)M[j].b-=u.bd})}})});
+ // Team medal: A+B gross vs par, lowest wins; losers pay into a pot split by the winners
+ if(np===18&&u.tm&&T.length>1){
+  var tt={};T.forEach(function(t){var s=0;for(var h=0;h<18;h++)s+=B[t][h][0]+B[t][h][1]-2*par[h];tt[t]=s});
+  var mn=Math.min.apply(null,T.map(function(t){return tt[t]})),wp=[],lp=[];
+  T.forEach(function(t){tm[t].forEach(function(i){(tt[t]===mn?wp:lp).push(i)})});
+  var pot=lp.length*u.tm;lp.forEach(function(i){M[i].t-=u.tm});wp.forEach(function(i){M[i].t+=pot/wp.length});
+  L.push('Team medal (A+B vs par): '+T.map(function(t){return 'T'+t+' '+(tt[t]>0?'+':'')+tt[t]}).join(', '));
+ }
+ // Individual medal: points minus "shooting at"; 50/30/20 (11+ players) or 60/40; ties split the places
+ if(np===18&&u.im){
+  var ps=[];P.forEach(function(p,i){if(p.c)ps.push({i:i,d:Math.round((tp(i)-p.sa)*10)})});
+  ps.sort(function(a,b){return b.d-a.d});
+  var n=ps.length,sh=n>10?[.5,.3,.2]:[.6,.4],pt=n*u.im,k=0,j,tot,m;
+  ps.forEach(function(o){M[o.i].i-=u.im});
+  while(k<n){j=k;while(j<n&&ps[j].d===ps[k].d)j++;tot=0;for(m=k;m<j;m++)tot+=sh[m]||0;for(m=k;m<j;m++)M[ps[m].i].i+=pt*tot/(j-k);k=j}
+  L.push('Individual medal (points vs shooting at): '+ps.map(function(o){return P[o.i].n+' '+(o.d>0?'+':'')+(o.d/10)}).join(', '));
+ }
+ return{M:M,L:L,np:np};
+}
+function vS(){
+ var u=S.u,h='<div class="c"><h2>Bets</h2><div class="g g3">'+[['f','Front $'],['b','Back $'],['o','Overall $'],['bd','Birdie $'],['tm','Team medal $'],['im','Indiv medal $']].map(function(f){return '<label class="m">'+f[1]+'<input type="number" inputmode="decimal" value="'+u[f[0]]+'" oninput="S.u.'+f[0]+'=+this.value||0;sv()"></label>'}).join('')+'</div>'
+ +'<label style="display:block;margin-top:8px"><input type="checkbox" style="width:auto" '+(S.pr?'checked':'')+' onchange="S.pr=this.checked;sv()"> Presses</label><label style="display:block"><input type="checkbox" style="width:auto" '+(S.pb?'checked':'')+' onchange="S.pb=this.checked;sv()"> Press-backs</label><div class="m">Overall is usually $10 with fewer than 5 teams, $5 with 5 or more.</div></div>';
+ h+='<div class="c"><h2>Par by hole</h2><div class="g g6">'+S.pars.map(function(p,i){return '<label class="m">'+(i+1)+'<input type="number" inputmode="numeric" value="'+p+'" oninput="S.pars['+i+']=+this.value||4;sv()"></label>'}).join('')+'</div></div>';
+ h+='<div class="c"><h2>Players</h2><div class="pr m"><span style="flex:3">Name</span><span style="flex:1.4">Shoot at</span><span style="flex:1">Team</span><span style="width:46px">Counts</span><span style="width:34px"></span></div>';
+ S.P.forEach(function(p,i){h+='<div class="pr"><input style="flex:3" value="'+esc(p.n)+'" oninput="S.P['+i+'].n=this.value;sv()"><input style="flex:1.4" type="number" inputmode="decimal" value="'+p.sa+'" oninput="S.P['+i+'].sa=+this.value||0;sv()"><input style="flex:1" type="number" inputmode="numeric" value="'+p.t+'" oninput="S.P['+i+'].t=Math.max(1,+this.value||1);sv()"><input type="checkbox" style="width:46px" '+(p.c?'checked':'')+' onchange="S.P['+i+'].c=this.checked;sv()"><button style="width:34px;padding:4px" onclick="del('+i+')">×</button></div>'});
+ return h+'<button onclick="add()">+ Player</button><div class="m" style="margin-top:6px">Counts off = not in the individual medal. Team = team number.</div></div><button class="p" style="width:100%" onclick="tb(\'score\')">Start scoring</button><button style="width:100%;margin-top:8px" onclick="nw()">'+(cf?'Tap again to clear all scores':'New game (clear scores)')+'</button>';
+}
+function vC(){
+ var h0=S.h,tm={};S.P.forEach(function(p,i){(tm[p.t]=tm[p.t]||[]).push(i)});
+ var h='<div class="c"><div style="display:flex;justify-content:space-between;align-items:center"><button onclick="gh(-1)">‹</button><div style="text-align:center"><b style="font-size:20px">Hole '+(h0+1)+'</b><div class="m">Par '+S.pars[h0]+'</div></div><button onclick="gh(1)">›</button></div></div>';
+ Object.keys(tm).forEach(function(t){h+='<div class="c"><h2>Team '+t+'</h2>'+tm[t].map(function(i){var p=S.P[i],s=p.s[h0];return '<div class="st"><div class="n">'+esc(p.n)+'<div class="m">'+tp(i)+' pts</div></div><button onclick="ad('+i+',-1)">−</button><div class="s">'+(s==null?'–':s)+'</div><button onclick="ad('+i+',1)">+</button></div>'}).join('')+'</div>'});
+ return h+'<button style="width:100%" onclick="clr()">Clear this hole</button>';
+}
+function vM(){
+ var r=run(),h='<div class="c"><h2>Money</h2><div class="m" style="margin-bottom:6px">'+r.np+' of 18 holes complete (every player scored). Nassau and birdies are live; medals pay after hole 18.</div><div style="overflow-x:auto"><table><tr><th></th><th>Nassau</th><th>Birdie</th><th>Team</th><th>Indiv</th><th>Net</th></tr>';
+ S.P.forEach(function(p,i){var m=r.M[i],n=m.n+m.b+m.t+m.i;h+='<tr><td>'+esc(p.n)+'</td>'+[m.n,m.b,m.t,m.i].map(function(v){return '<td class="'+cc(v)+'">'+$(v)+'</td>'}).join('')+'<td class="'+cc(n)+'"><b>'+$(n)+'</b></td></tr>'});
+ return h+'</table></div></div><div class="c"><details><summary>Bet detail ('+r.L.length+')</summary>'+r.L.map(function(l){return '<div class="m" style="margin-top:4px">'+esc(l)+'</div>'}).join('')+'</details></div>';
+}
+function R(){
+ var h='<div class="tabs">'+[['setup','Setup'],['score','Score'],['money','Money']].map(function(t){return '<button class="'+(S.tab===t[0]?'on':'')+'" onclick="tb(\''+t[0]+'\')">'+t[1]+'</button>'}).join('')+'</div>';
+ document.getElementById('a').innerHTML=h+(S.tab==='setup'?vS():S.tab==='score'?vC():vM());
+}
+function tb(t){cf=0;S.tab=t;sv();R();window.scrollTo(0,0)}
+function gh(d){S.h=Math.min(17,Math.max(0,S.h+d));sv();R();window.scrollTo(0,0)}
+function ad(i,d){var s=S.P[i].s[S.h];S.P[i].s[S.h]=s==null?S.pars[S.h]:Math.max(1,s+d);sv();R()}
+function clr(){S.P.forEach(function(p){p.s[S.h]=null});sv();R()}
+function add(){S.P.push(mk('Player '+(S.P.length+1),1));sv();R()}
+function del(i){S.P.splice(i,1);sv();R()}
+function nw(){if(!cf){cf=1;R();return}cf=0;S.P.forEach(function(p){p.s=Array(18).fill(null)});S.h=0;sv();R()}
+R();
+</script></body></html>
