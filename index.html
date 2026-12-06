@@ -92,7 +92,28 @@ function vS(){
  h+='<div class="c"><h2>Par by hole</h2><div class="g g6">'+S.pars.map(function(p,i){return '<label class="m">'+(i+1)+'<input type="number" inputmode="numeric" value="'+p+'" oninput="S.pars['+i+']=+this.value||4;sv()"></label>'}).join('')+'</div></div>';
  h+='<div class="c"><h2>Players</h2><div class="pr m"><span style="flex:3">Name</span><span style="flex:1.4">Shoot at</span><span style="flex:1">Team</span><span style="width:46px">Counts</span><span style="width:34px"></span></div>';
  S.P.forEach(function(p,i){h+='<div class="pr"><input style="flex:3" value="'+esc(p.n)+'" oninput="S.P['+i+'].n=this.value;sv()"><input style="flex:1.4" type="number" inputmode="decimal" value="'+p.sa+'" oninput="S.P['+i+'].sa=+this.value||0;sv()"><input style="flex:1" type="number" inputmode="numeric" value="'+p.t+'" oninput="S.P['+i+'].t=Math.max(1,+this.value||1);sv()"><input type="checkbox" style="width:46px" '+(p.c?'checked':'')+' onchange="S.P['+i+'].c=this.checked;sv()"><button style="width:34px;padding:4px" onclick="del('+i+')">×</button></div>'});
- return h+'<button onclick="add()">+ Player</button><div class="m" style="margin-top:6px">Counts off = not in the individual medal. Team = team number.</div></div><button class="p" style="width:100%" onclick="tb(\'score\')">Start scoring</button><button style="width:100%;margin-top:8px" onclick="nw()">'+(cf?'Tap again to clear all scores':'New game (clear scores)')+'</button>';
+ return h+'<button onclick="add()">+ Player</button> <button class="p" onclick="gen()">Generate teams</button><div class="m" style="margin-top:6px">Generate teams ranks players by Shoot at (ties by coin flip) and fills in the Team numbers. You can still edit them.</div></div>'+vT()+'<button class="p" style="width:100%" onclick="tb(\'score\')">Start scoring</button><button style="width:100%;margin-top:8px" onclick="nw()">'+(cf?'Tap again to clear all scores':'New game (clear scores)')+'</button>';
+}
+function vT(){
+ var m={};S.P.forEach(function(p,i){(m[p.t]=m[p.t]||[]).push(i)});
+ return '<div class="c"><h2>Teams</h2>'+(S.msg?'<div class="m" style="margin-bottom:6px">'+esc(S.msg)+'</div>':'')+Object.keys(m).map(function(t){var ids=m[t].slice().sort(function(a,b){return(S.P[a].r||99)-(S.P[b].r||99)});var tot=ids.reduce(function(a,i){return a+S.P[i].sa},0);return '<div style="margin-bottom:6px"><b>Team '+t+'</b> <span class="m">total '+Math.round(tot*10)/10+'</span><div class="m">'+ids.map(function(i){return(S.P[i].r?'#'+S.P[i].r+' ':'')+esc(S.P[i].n)+' ('+S.P[i].sa+')'}).join(', ')+'</div></div>'}).join('')+'</div>';
+}
+// Rank by Shoot at (coin flip on ties), seat by the club table, then deal leftover players strongest to weakest team
+function gen(){
+ var n=S.P.length;
+ if(n<6){S.msg=n==5?'5 players: the group picks the game and points are not recorded.':'Need at least 6 players to build teams.';sv();R();return}
+ var o=S.P.map(function(p,i){return{i:i,k:Math.random()}}).sort(function(a,b){return S.P[b.i].sa-S.P[a.i].sa||a.k-b.k}).map(function(x){return x.i});
+ var pat=n==6?[[1,4],[2,3]]:n<=8?[[1,4,5],[2,3,6]]:n<=10?[[1,4,5,8],[2,3,6,7]]:n<=12?[[1,6,7],[2,5,8],[3,4,9]]:n<=15?[[1,6,7,12],[2,5,8,11],[3,4,9,10]]:n==16?[[1,8,9],[2,7,10],[3,6,11],[4,5,12]]:[[1,8,9,16],[2,7,10,15],[3,6,11,14],[4,5,12,13]];
+ var T=pat.map(function(r){return r.map(function(k){return o[k-1]})}),used=0;
+ pat.forEach(function(r){r.forEach(function(k){used=Math.max(used,k)})});
+ var rem=o.slice(used);
+ function tot(t){return t.reduce(function(a,i){return a+S.P[i].sa},0)}
+ while(rem.length){T.slice().sort(function(a,b){return tot(a)-tot(b)}).slice(0,rem.length).forEach(function(t){t.push(rem.shift())})}
+ T.forEach(function(t,ti){t.forEach(function(i){S.P[i].t=ti+1})});
+ o.forEach(function(i,r){S.P[i].r=r+1});
+ S.u.o=T.length>=5?5:10;
+ S.msg='Overall bet set to $'+S.u.o+' for '+T.length+' teams (edit if needed).'+(n>20?' 21+ players: extra players were dealt weakest team first, so check the teams.':'');
+ sv();R();
 }
 function vC(){
  var h0=S.h,tm={};S.P.forEach(function(p,i){(tm[p.t]=tm[p.t]||[]).push(i)});
